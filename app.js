@@ -262,7 +262,7 @@
     if (homeCircle) { map.removeLayer(homeCircle); homeCircle = null; }
     if (S.home) {
       homeMarker = L.marker([S.home.lat, S.home.lon], {
-        icon: L.divIcon({ className: "", html: '<div class="pin-home">🏠</div>', iconSize: [24, 24], iconAnchor: [12, 12] })
+        icon: L.divIcon({ className: "", html: '<div class="pin-home"><svg viewBox="0 0 24 24" fill="#0f766e" style="width:22px;height:22px"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/></svg></div>', iconSize: [24, 24], iconAnchor: [12, 12] })
       }).addTo(map);
       homeCircle = L.circle([S.home.lat, S.home.lon], { radius: 150, color: "#0f766e", weight: 1, fillOpacity: 0.08 }).addTo(map);
     }
@@ -276,6 +276,9 @@
     for (var k in d) kid[k] = d[k];
     S.kids[d.id] = kid;
     upsertMarker(kid);
+    if (!S._fitted) S._fitted = {};
+    if (kid.lat != null && !S._fitted[kid.id]) { S._fitted[kid.id] = 1; setTimeout(fitKids, 300); }
+    $("mapHint").textContent = "بيتحدّث تلقائي · آخر إشارة " + agoText(d.ts);
     renderKids();
 
     // تنبيه وقف المشاركة
@@ -303,6 +306,11 @@
     }
   }
 
+  function activeText(sec) {
+    sec = sec || 0;
+    if (sec < 60) return sec > 0 ? "أقل من دقيقة" : "—";
+    return Math.round(sec / 60) + " دقيقة";
+  }
   function renderKids() {
     var box = $("kids");
     var ids = Object.keys(S.kids);
@@ -330,7 +338,7 @@
         '<div class="metrics">' +
           '<div class="metric">البطارية <b>' + batt + "</b></div>" +
           '<div class="metric">المسافة منك <b>' + distText(dist) + "</b></div>" +
-          '<div class="metric">التطبيق مفتوح <b>' + Math.round((k.activeSec || 0) / 60) + " دقيقة</b></div>" +
+          '<div class="metric">التطبيق مفتوح <b>' + activeText(k.activeSec) + "</b></div>" +
         "</div>" +
         '<div class="acts">' +
           '<button class="btn" type="button" data-req="camera" data-kid="' + id + '">صورة من الكاميرا</button>' +
