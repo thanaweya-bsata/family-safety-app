@@ -208,7 +208,7 @@
     $("childBannerTitle").textContent = on ? "Partage activé" : "Partage arrêté";
     $("childBannerSub").textContent = on
       ? "Ton parent reçoit ta position et ta batterie"
-      : "Rien n'est partage, et ton parent a ete prevenu";
+      : "Rien n'est partagé, et ton parent a été prévenu";
     $("childBanner").classList.toggle("off", !on);
     $("btnStopShare").classList.toggle("hidden", !on);
     $("btnStartShare").classList.toggle("hidden", on);
@@ -427,7 +427,7 @@
   function childRequestSheet(d) {
     var kindTxt = d.req === "camera" ? "une photo avec la caméra" : "une photo depuis la galerie";
     sheet("<h3>Demande de ton parent</h3>" +
-      '<p class="sub">Demande : ' + kindTxt + ". Si tu refuses, rien n'est envoye.</p>" +
+      '<p class="sub">Demande : ' + kindTxt + ". Si tu refuses, rien n'est envoyé.</p>" +
       '<div class="note">C\'est une demande précise, pas un accès permanent.</div>' +
       '<button class="btn primary" id="reqYes" type="button">J\'accepte</button>' +
       '<button class="btn ghost" id="reqNo" type="button" style="margin-top:8px">Je refuse</button>');
@@ -466,7 +466,7 @@
   var camStream = null;
   function openCamera(d) {
     sheet("<h3>Photo avec la caméra</h3>" +
-      '<p class="sub">La camera s\'ouvre chez toi, c\'est toi qui prends la photo.</p>' +
+      '<p class="sub">La caméra s\'ouvre chez toi, c\'est toi qui prends la photo.</p>' +
       '<video id="cam" autoplay playsinline muted></video>' +
       '<button class="btn primary" id="camShot" type="button" style="margin-top:10px">Prendre et envoyer</button>' +
       '<button class="btn ghost" id="camCancel" type="button" style="margin-top:8px">Annuler</button>');
@@ -623,7 +623,7 @@
           "<li>Position, batterie, état de la connexion et dernière activité, quand l'appli est ouverte.</li>" +
           "<li>SOS, bouton je vais bien / je ne vais pas bien, messages et notes vocales.</li>" +
           "<li>Photos seulement quand tu acceptes chaque demande.</li>" +
-          "<li>Des que tu arrêtes le partage, ton parent est prevenu.</li>" +
+          "<li>Dès que tu arrêtes le partage, ton parent est prévenu.</li>" +
           "<li>Le suivi en arrière-plan et quand le téléphone est verrouillé demande l'application Android.</li>" +
         "</ul>" +
         '<button class="btn ghost close" type="button" onclick="window.__closeSheet()">Fermer</button>');
