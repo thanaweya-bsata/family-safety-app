@@ -224,11 +224,11 @@
       <h2>Avant de commencer : ton accord <span class="hint">Important</span></h2>
       <p class="small muted" style="margin:0 0 6px">Cet écran montre tout ce qui sera partagé avec ton parent. Rien n'est partagé avant que tu acceptes.</p>
       <ul class="consent-list">
-        <li><span class="ic">A</span><span><b>Ta position</b><small>La position de l'appareil sur la carte, mise à jour toutes les 10 secondes quand l'appli est ouverte.</small></span></li>
-        <li><span class="ic">B</span><span><b>Niveau de batterie</b><small>Si la batterie se vide, et si l'appareil est en charge.</small></span></li>
-        <li><span class="ic">C</span><span><b>État de la connexion</b><small>Connecté à Internet ou non, et le type de réseau.</small></span></li>
-        <li><span class="ic">D</span><span><b>Temps d'utilisation de l'appli</b><small>Le nombre de minutes où l'appli est ouverte aujourd'hui.</small></span></li>
-        <li><span class="ic">E</span><span><b>Photos, avec un accord séparé</b><small>Si ton parent demande une photo, tu reçois une demande et c'est toi qui acceptes ou refuses.</small></span></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg></span><span><b>Ta position</b><small>La position de l'appareil sur la carte, mise à jour toutes les 10 secondes quand l'appli est ouverte.</small></span></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px"><path d="M4 8h13a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zm17 1h1.6v6H21z"/></svg></span><span><b>Niveau de batterie</b><small>Si la batterie se vide, et si l'appareil est en charge.</small></span></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px"><path d="M12 17.8a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM12 3C7.9 3 4.2 4.6 1.4 7.2l1.7 1.8C5.5 6.7 8.6 5.3 12 5.3s6.5 1.4 8.9 3.7l1.7-1.8C19.8 4.6 16.1 3 12 3zm0 5.3c-2.7 0-5.2 1-7.1 2.7l1.7 1.8A8 8 0 0 1 12 10.6a8 8 0 0 1 5.4 2.2l1.7-1.8A10.3 10.3 0 0 0 12 8.3z"/></svg></span><span><b>État de la connexion</b><small>Connecté à Internet ou non, et le type de réseau.</small></span></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1.1 5v5.3l4 2.3-.9 1.6-5.2-3V7z"/></svg></span><span><b>Temps d'utilisation de l'appli</b><small>Le nombre de minutes où l'appli est ouverte aujourd'hui.</small></span></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px"><path d="M3 5h18v14H3zm2 2v7.3l3-3.5 2.2 2.5 2.6-3.2L17 15V7z"/></svg></span><span><b>Photos, avec un accord séparé</b><small>Si ton parent demande une photo, tu reçois une demande et c'est toi qui acceptes ou refuses.</small></span></li>
       </ul>
       <div class="note">Tu peux arrêter le partage a tout moment, avec un seul bouton, et sans l'accord de personne. Des que tu arrêtes, ton parent reçoit une alerte.</div>
       <button class="btn primary" id="btnAccept" type="button">J'accepte, démarrer le partage</button>
@@ -246,7 +246,7 @@
       <h2>État de ton appareil <span class="hint" id="childRoomHint">—</span></h2>
       <div class="metrics">
         <div class="metric">Batterie <b id="cBatt">—</b></div>
-        <div class="metric">Reseau <b id="cNet">—</b></div>
+        <div class="metric">Réseau <b id="cNet">—</b></div>
         <div class="metric">Position <b id="cGeo">—</b></div>
       </div>
       <div class="grid2" style="margin-top:10px">
@@ -266,7 +266,7 @@
       <h2>Messages de la famille</h2>
       <div class="thread" id="threadC"></div>
       <div class="composer">
-        <button class="btn mic" id="btnVoiceC" type="button" aria-label="Message vocal">M</button>
+        <button class="btn mic" id="btnVoiceC" type="button" aria-label="Message vocal"><svg viewBox="0 0 24 24" style="width:19px;height:19px;fill:currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3z"/><path d="M18 11a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11z"/></svg></button>
         <input id="msgC" type="text" placeholder="Écris un message…" autocomplete="off">
         <button class="btn primary" id="btnSendC" type="button">Envoyer</button>
       </div>
