@@ -308,7 +308,7 @@
 
   function activeText(sec) {
     sec = sec || 0;
-    if (sec < 60) return sec > 0 ? "أقل من دقيقة" : "—";
+    if (sec < 60) return "أقل من دقيقة";
     return Math.round(sec / 60) + " دقيقة";
   }
   function renderKids() {
@@ -579,8 +579,8 @@
     });
     if (S.home) pts.push([S.home.lat, S.home.lon]);
     if (!pts.length) { toast("لسه مفيش مواقع"); return; }
-    if (pts.length === 1) map.setView(pts[0], 16);
-    else map.fitBounds(pts, { padding: [40, 40] });
+    if (pts.length === 1) map.setView(pts[0], 16, { animate: false });
+    else map.fitBounds(pts, { padding: [70, 90] });
   }
 
   /* ---------------- menu ---------------- */
