@@ -74,7 +74,11 @@
     toast._t = setTimeout(function () { $("toast").classList.remove("on"); }, 2600);
   }
   function sheet(html) {
-    $("sheet").innerHTML = html;
+    var el = $("sheet");
+    el.innerHTML = html;
+    var fr = S.role === "child";
+    el.setAttribute("dir", fr ? "ltr" : "rtl");
+    el.style.textAlign = fr ? "left" : "right";
     $("overlay").classList.add("on");
   }
   function closeSheet() { $("overlay").classList.remove("on"); }
