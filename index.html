@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>تطبيق العيلة</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+  :root{
+    --bg:#eef1f5; --card:#fff; --ink:#12212b; --muted:#6b7b88; --line:#e3e8ee;
+    --teal:#0f766e; --teal-soft:#e6f2f0; --red:#dc2626; --red-soft:#fee2e2;
+    --green:#15803d; --green-soft:#dcfce7; --amber:#b45309; --amber-soft:#fef3c7;
+    --blue:#1d4ed8; --shadow:0 2px 10px rgba(16,35,48,.08);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;
+    font-family:"Tajawal","Cairo",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:24px;position:relative;overflow-x:hidden}
+  header.top{position:sticky;top:0;z-index:30;background:linear-gradient(160deg,#0f766e,#0b5f59);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;border-radius:0 0 16px 16px;box-shadow:0 4px 14px rgba(11,95,89,.18)}
+  header.top .logo{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:0 0 auto}
+  header.top .logo svg{width:19px;height:19px;fill:#fff}
+  header.top h1{font-size:16.5px;margin:0;font-weight:700;flex:1}
+  header.top .conn{font-size:11px;background:rgba(255,255,255,.16);padding:3px 8px;border-radius:999px;white-space:nowrap}
+  header.top .conn.on{background:#1f8a5b}
+  header.top .conn.off{background:#8a3b3b}
+  .card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);margin:12px 14px 0;padding:14px;border:1px solid #eef2f6}
+  .card h2{margin:0 0 10px;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .card h2 .hint{font-size:11.5px;font-weight:400;color:var(--muted)}
+  .muted{color:var(--muted)} .small{font-size:12.5px}
+  .btn{border:0;border-radius:12px;padding:12px;font:inherit;font-size:15px;font-weight:700;background:#eef1f4;color:#22323d;cursor:pointer;width:100%}
+  .btn.primary{background:var(--teal);color:#fff}
+  .btn.danger{background:var(--red);color:#fff}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line)}
+  .btn.sm{padding:9px;font-size:13.5px}
+  .btn:active{transform:scale(.99)}
+  .row{display:flex;gap:8px;align-items:center}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .chip.ok{background:var(--green-soft);color:var(--green)}
+  .chip.bad{background:var(--red-soft);color:var(--red)}
+  .chip.warn{background:var(--amber-soft);color:var(--amber)}
+  .chip.off{background:#eef1f4;color:#64748b}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+  .hidden{display:none!important}
+  /* start */
+  .hero{padding:26px 20px 6px;text-align:center}
+  .hero .mark{width:74px;height:74px;border-radius:22px;background:var(--teal);display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 8px 22px rgba(15,118,110,.28)}
+  .hero .mark svg{width:40px;height:40px;fill:#fff}
+  .hero h2{font-size:23px;margin:0 0 6px}
+  .hero p{margin:0;color:var(--muted);font-size:13.5px}
+  .role-btn{display:flex;align-items:center;gap:12px;text-align:right;padding:16px;border-radius:16px;border:1.5px solid var(--line);background:#fff;width:100%;margin-bottom:10px;cursor:pointer;font:inherit;box-shadow:var(--shadow)}
+  .role-btn .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:21px;flex:0 0 auto}
+  .role-btn b{display:block;font-size:16px}
+  .role-btn small{color:var(--muted);font-size:12.5px}
+  .role-btn .ar{margin-inline-start:auto;color:#b6c2cc;font-size:20px}
+  /* map */
+  #map{height:320px;border-radius:14px;overflow:hidden;border:1px solid #dbe4ea;background:#dfe8e2;z-index:1}
+  .leaflet-container{font:inherit}
+  .pin-child{background:#fff;border-radius:50% 50% 50% 4px;width:38px;height:38px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.28);border:2px solid #fff;font-weight:800;color:#fff;font-size:15px;transform:rotate(-45deg)}
+  .pin-child span{transform:rotate(45deg)}
+  .pin-me{background:#1d4ed8;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;box-shadow:0 0 0 4px rgba(29,78,216,.2)}
+  .pin-home{font-size:22px;line-height:1}
+  /* alerts */
+  .alert{margin:12px 14px 0;border-radius:14px;padding:12px 13px;color:#fff;display:none}
+  .alert.on{display:block}
+  .alert.sos{background:linear-gradient(140deg,#7f1d1d,#dc2626);box-shadow:0 8px 22px rgba(185,28,28,.3)}
+  .alert.info{background:linear-gradient(140deg,#0f766e,#0e8f7d);box-shadow:0 8px 22px rgba(15,118,110,.25)}
+  .alert.warn{background:linear-gradient(140deg,#92400e,#b45309)}
+  .alert .t1{font-size:12px;font-weight:700;opacity:.85;letter-spacing:.3px}
+  .alert .t2{font-size:16px;font-weight:800;margin:2px 0 8px}
+  .alert .acts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .alert .acts button{border:0;border-radius:10px;padding:9px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+  .alert .acts .a1{background:#fff;color:#b91c1c}
+  .alert .acts .a2{background:rgba(255,255,255,.2);color:#fff}
+  /* child cards */
+  .kid{border:1px solid var(--line);border-radius:14px;padding:11px;margin-bottom:9px}
+  .kid:last-child{margin-bottom:0}
+  .kid .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;flex:0 0 auto}
+  .kid .who{flex:1;min-width:0}
+  .kid .who b{display:block;font-size:15px}
+  .kid .who small{color:var(--muted);font-size:11.5px}
+  .metrics{display:flex;gap:6px;margin-top:9px}
+  .metric{flex:1;background:#f7f9fb;border-radius:10px;padding:6px 8px;font-size:11px;color:var(--muted)}
+  .metric b{display:block;color:var(--ink);font-size:13px}
+  .kid .acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+  .kid .acts .btn{padding:8px;font-size:12.5px;background:var(--teal-soft);color:#0b5f59}
+  /* thread */
+  .thread{display:flex;flex-direction:column;gap:7px;max-height:280px;overflow-y:auto;padding:2px}
+  .msg{max-width:85%;padding:8px 11px;border-radius:13px;font-size:14px;word-break:break-word}
+  .msg .t{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+  .msg.in{background:#f1f5f9;align-self:flex-start}
+  .msg.out{background:var(--teal);color:#fff;align-self:flex-end}
+  .msg.out .t{color:#cdeae5}
+  .msg.sys{align-self:center;background:#fff7e6;color:#8a5a00;font-size:12px;border:1px solid #f5e0b0;text-align:center;max-width:96%}
+  .msg audio{max-width:210px;display:block;margin-top:4px}
+  .composer{display:flex;gap:7px;margin-top:10px}
+  .composer input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;background:#f9fbfc}
+  .composer .btn{width:auto;flex:0 0 auto;padding:10px 13px}
+  .composer .mic{background:var(--amber-soft);color:var(--amber)}
+  .composer .mic svg{width:19px;height:19px;fill:currentColor}
+  /* consent */
+  .consent-list{list-style:none;margin:0;padding:0}
+  .consent-list li{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .consent-list li:last-child{border:0}
+  .consent-list .ic{width:34px;height:34px;border-radius:10px;background:var(--teal-soft);display:grid;place-items:center;flex:0 0 auto;color:var(--teal);font-size:16px}
+  .consent-list b{display:block;font-size:14.5px}
+  .consent-list small{color:var(--muted);font-size:12px;display:block}
+  .note{background:var(--amber-soft);border:1px solid #f2dca8;color:#7a4b06;border-radius:12px;padding:10px 11px;font-size:13px;margin:10px 0}
+  .note.ok{background:var(--green-soft);border-color:#b6e6c4;color:#14532d}
+  .note.bad{background:var(--red-soft);border-color:#f3c0c0;color:#7f1d1d}
+  /* banner child */
+  .banner{border-radius:16px;padding:16px;text-align:center;color:#fff;background:linear-gradient(150deg,#0f766e,#0e8f7d);box-shadow:0 6px 18px rgba(15,118,110,.28);margin:12px 14px 0}
+  .banner.off{background:linear-gradient(150deg,#475569,#64748b);box-shadow:0 6px 18px rgba(71,85,105,.22)}
+  .banner .big{font-size:23px;font-weight:800;margin:0 0 3px}
+  .banner p{margin:0;font-size:12.5px;opacity:.92}
+  /* code */
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:30px;font-weight:800;letter-spacing:5px;text-align:center;background:#f2f7f6;border:1.5px dashed #9fd3cc;border-radius:14px;padding:14px;color:#0b5f59;direction:ltr}
+  /* sheets */
+  .overlay{position:fixed;inset:0;background:rgba(12,26,34,.55);display:none;align-items:flex-end;justify-content:center;z-index:60}
+  .overlay.on{display:flex}
+  .sheet{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 16px 22px;max-height:92vh;overflow-y:auto;animation:up .2s ease-out}
+  @keyframes up{from{transform:translateY(20px);opacity:.7}to{transform:none;opacity:1}}
+  .sheet h3{margin:0 0 6px;font-size:17.5px}
+  .sheet .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+  .sheet .close{margin-top:10px}
+  video#cam{width:100%;border-radius:12px;background:#000}
+  img.shot{width:100%;border-radius:12px;display:block}
+  .limits li{margin-bottom:8px;font-size:13.5px}
+  .toast{position:fixed;inset-inline:0;bottom:20px;display:flex;justify-content:center;z-index:80;pointer-events:none}
+  .toast span{background:#12212b;color:#fff;font-size:13.5px;padding:9px 16px;border-radius:999px;opacity:0;transform:translateY(8px);transition:.2s}
+  .toast.on span{opacity:1;transform:none}
+  .foot{text-align:center;font-size:11.5px;color:#8595a3;margin:16px 20px 0;line-height:1.7}
+  .big-num{font-size:22px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/></svg></div>
+    <h1 id="hdrTitle">تطبيق العيلة</h1>
+    <span class="conn off" id="hdrConn">غير متصل</span>
+    <button class="btn ghost sm" style="width:auto;background:rgba(255,255,255,.14);border:0;color:#fff;padding:6px 10px" id="btnMenu" type="button">☰</button>
+  </header>
+
+  <!-- ============ START ============ -->
+  <section id="view-start">
+    <div class="hero">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/></svg></div>
+      <h2>تطبيق العيلة</h2>
+      <p>موقع وبطارية ورسائل بين ولي الأمر وأولاده، بموافقة الطفل وبشكل ظاهر.</p>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <button class="role-btn" id="btnRoleParent" type="button">
+        <span class="ic" style="background:var(--teal-soft);color:var(--teal)">👤</span>
+        <span><b>أنا ولي الأمر</b><small>شاشة الخريطة والمتابعة</small></span>
+        <span class="ar">‹</span>
+      </button>
+      <button class="role-btn" id="btnRoleChild" type="button">
+        <span class="ic" style="background:var(--amber-soft);color:var(--amber)">🧒</span>
+        <span><b>أنا الطفل</b><small>شاشة الموافقة والمشاركة</small></span>
+        <span class="ar">‹</span>
+      </button>
+    </div>
+    <p class="foot">مفيش وضع مخفي ومفيش تجسس: الطفل بيشوف كل حاجة بتتشارك، ويقدر يوقفها في أي وقت.</p>
+  </section>
+
+  <!-- ============ PARENT ============ -->
+  <section id="view-parent" class="hidden">
+    <div class="alert sos" id="alertSos">
+      <div class="t1">نداء استغاثة</div>
+      <div class="t2" id="sosText">—</div>
+      <div class="acts">
+        <button class="a1" type="button" id="btnSosAck">أنا في الطريق</button>
+        <button class="a2" type="button" id="btnSosAck2">وصلتله</button>
+      </div>
+    </div>
+    <div class="alert warn" id="alertStop">
+      <div class="t1">تنبيه</div>
+      <div class="t2" id="stopText">—</div>
+      <div class="acts"><button class="a1" type="button" id="btnStopAck" style="grid-column:1/-1">تمام</button></div>
+    </div>
+    <div class="alert info" id="alertArrive">
+      <div class="t1">وصول</div>
+      <div class="t2" id="arriveText">—</div>
+      <div class="acts"><button class="a1" type="button" id="btnArriveAck" style="grid-column:1/-1">تمام</button></div>
+    </div>
+
+    <div class="card">
+      <h2>الخريطة <span class="hint" id="mapHint">مستني أول إشارة من الطفل</span></h2>
+      <div id="map"></div>
+      <div class="grid2" style="margin-top:10px">
+        <button class="btn ghost sm" id="btnHome" type="button">تحديد البيت (موقعي)</button>
+        <button class="btn ghost sm" id="btnFit" type="button">تكبير على الأطفال</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>الأطفال <span class="hint" id="kidsHint">—</span></h2>
+      <div id="kids"></div>
+    </div>
+
+    <div class="card">
+      <h2>رسائل العيلة <span class="hint">بتتبعت مباشرة</span></h2>
+      <div class="thread" id="threadP"></div>
+      <div class="composer">
+        <button class="btn mic" id="btnVoiceP" type="button" aria-label="رسالة صوتية"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3z"/><path d="M18 11a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11z"/></svg></button>
+        <input id="msgP" type="text" placeholder="اكتب رسالة…" autocomplete="off">
+        <button class="btn primary" id="btnSendP" type="button">إرسال</button>
+      </div>
+    </div>
+
+    <p class="foot">الصفحة دي شغالة والتطبيق مفتوح على الجهازين. لو قفلت التطبيق على جهاز الطفل، الموقع بيقف لحد ما يفتحه تاني.</p>
+  </section>
+
+  <!-- ============ CHILD: CONSENT ============ -->
+  <section id="view-consent" class="hidden">
+    <div class="card">
+      <h2>قبل ما نبدأ: موافقتك <span class="hint">مهم</span></h2>
+      <p class="small muted" style="margin:0 0 6px">دي شاشة بتوضح كل حاجة هتتشارك مع ولي أمرك. مفيش أي حاجة بتتشارك قبل ما توافق.</p>
+      <ul class="consent-list">
+        <li><span class="ic">📍</span><span><b>موقعك</b><small>مكان الجهاز على الخريطة، وبيتحدّث كل ١٠ ثواني والتطبيق مفتوح.</small></span></li>
+        <li><span class="ic">🔋</span><span><b>نسبة البطارية</b><small>هل البطارية بتخلص، والجهاز بيشحن ولا لأ.</small></span></li>
+        <li><span class="ic">📶</span><span><b>حالة الاتصال</b><small>متصل بالإنترنت ولا لأ، ونوع الشبكة.</small></span></li>
+        <li><span class="ic">⏱</span><span><b>وقت استخدام التطبيق</b><small>عدد الدقايق اللي التطبيق فاتح فيها النهارده.</small></span></li>
+        <li><span class="ic">🖼</span><span><b>صور بموافقة منفصلة</b><small>لو ولي أمرك طلب صورة، بيجيلك طلب وانت اللي توافق أو ترفض.</small></span></li>
+      </ul>
+      <div class="note">تقدر توقف المشاركة في أي وقت بزرار واحد، ومن غير ما حد يوافق. أول ما توقف، ولي أمرك بيوصله تنبيه إن المشاركة اتوقفت.</div>
+      <button class="btn primary" id="btnAccept" type="button">موافق، ابدأ المشاركة</button>
+      <button class="btn ghost" id="btnRefuse" type="button" style="margin-top:8px">مش موافق</button>
+    </div>
+  </section>
+
+  <!-- ============ CHILD: SHARING ============ -->
+  <section id="view-child" class="hidden">
+    <div class="banner" id="childBanner">
+      <p class="big" id="childBannerTitle">المشاركة شغالة</p>
+      <p id="childBannerSub">موقعك وبطاريتك بيوصلوا لولي أمرك دلوقتي</p>
+    </div>
+
+    <div class="card">
+      <h2>حالة جهازك <span class="hint" id="childRoomHint">—</span></h2>
+      <div class="metrics">
+        <div class="metric">البطارية <b id="cBatt">—</b></div>
+        <div class="metric">الشبكة <b id="cNet">—</b></div>
+        <div class="metric">الموقع <b id="cGeo">—</b></div>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <button class="btn danger" id="btnStopShare" type="button">إيقاف المشاركة</button>
+        <button class="btn ghost" id="btnStartShare" type="button">تشغيل المشاركة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>زرار سريع</h2>
+      <div class="grid2">
+        <button class="btn primary" id="btnFine" type="button">أنا كويس</button>
+        <button class="btn ghost" id="btnNotFine" type="button">مش كويس</button>
+      </div>
+      <button class="btn danger" id="btnSosChild" type="button" style="margin-top:8px">استغاثة</button>
+    </div>
+
+    <div class="card">
+      <h2>رسائل العيلة</h2>
+      <div class="thread" id="threadC"></div>
+      <div class="composer">
+        <button class="btn mic" id="btnVoiceC" type="button" aria-label="رسالة صوتية"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3z"/><path d="M18 11a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11z"/></svg></button>
+        <input id="msgC" type="text" placeholder="اكتب رسالة…" autocomplete="off">
+        <button class="btn primary" id="btnSendC" type="button">إرسال</button>
+      </div>
+    </div>
+
+    <p class="foot">التطبيق ده مفتوح ومكانش مخفي. لو قفلته، المشاركة بتقف.</p>
+  </section>
+</div>
+
+<!-- sheets -->
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"><span id="toastText"></span></div>
+<input type="file" id="filePick" accept="image/*" class="hidden">
+
+<script src="leaflet.js"></script>
+<script src="mqtt.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
