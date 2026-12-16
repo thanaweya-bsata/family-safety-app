@@ -181,7 +181,13 @@
         net: (navigator.connection && navigator.connection.effectiveType) || null,
         sharing: !!S.sharing, activeSec: activeToday.secs, status: S.status || null
       };
-      pub(topicState(S.childId), msg, { retain: true, qos: 0 });
+      if (window.AndroidBridge) {
+        // على أندرويد الخدمة الأصلية هي اللي بتبعت الحالة (بتشتغل حتى والتطبيق مقفول)،
+        // فالصفحة ما تبعتش حالتها عشان مايحصلش تكرار أو تعارض.
+        try { msg.bgLoc = AndroidBridge.hasBackgroundLocation(); } catch (e) {}
+      } else {
+        pub(topicState(S.childId), msg, { retain: true, qos: 0 });
+      }
       $("cBatt").textContent = b.level == null ? "—" : b.level + "%" + (b.charging ? " ⚡" : "");
       $("cNet").textContent = msg.online ? (msg.net ? msg.net.toUpperCase() : "connecte") : "hors ligne";
       $("cGeo").textContent = p.lat ? "lue" : "—";
@@ -224,10 +230,12 @@
   function setSharing(on) {
     S.sharing = on; save();
     if (on) {
+      if (window.AndroidBridge) { try { AndroidBridge.startSharing(S.room, S.childId, S.name); } catch (e) {} }
       startGeo(); publishState(true);
       pub(topicEv(), { t: "ev", kind: "sharing", cid: S.childId, name: S.name, on: true, ts: Date.now() });
       toast("Le partage est réactivé");
     } else {
+      if (window.AndroidBridge) { try { AndroidBridge.stopSharing(); } catch (e) {} }
       stopGeo();
       pub(topicState(S.childId), {
         t: "state", id: S.childId, name: S.name, sharing: false, ts: Date.now(),
@@ -346,13 +354,24 @@
           '<div class="metric">البطارية <b>' + batt + "</b></div>" +
           '<div class="metric">المسافة منك <b>' + distText(dist) + "</b></div>" +
           '<div class="metric">التطبيق مفتوح <b>' + activeText(k.activeSec) + "</b></div>" +
+          '<div class="metric">وقت الشاشة اليوم <b>' + (k.usage && k.usage.available ? k.usage.screenMin + " دقيقة" : "—") + "</b></div>" +
         "</div>" +
         '<div class="acts">' +
           '<button class="btn" type="button" data-req="camera" data-kid="' + id + '">صورة من الكاميرا</button>' +
           '<button class="btn" type="button" data-req="gallery" data-kid="' + id + '">صورة من الاستوديو</button>' +
+          '<button class="btn" type="button" data-lock="' + id + '" style="grid-column:1/-1">قفل شاشة الجهاز</button>' +
         "</div>" +
       "</div>";
     }).join("");
+    var locks = box.querySelectorAll("button[data-lock]");
+    for (var j = 0; j < locks.length; j++) {
+      locks[j].onclick = function () {
+        var cid = this.getAttribute("data-lock");
+        pub(topicEv(), { t: "ev", kind: "lock", cid: cid, ts: Date.now() });
+        addSys("طلب قفل الشاشة اتبعت");
+        toast("الطلب اتبعت — بينفذ لو الطفل مسموح بتطبيق أندرويد");
+      };
+    }
     var btns = box.querySelectorAll("button[data-req]");
     for (var i = 0; i < btns.length; i++) {
       btns[i].onclick = function () { askPhoto(this.getAttribute("data-kid"), this.getAttribute("data-req")); };
@@ -421,6 +440,10 @@
         '<button class="btn ghost close" type="button" onclick="window.__closeSheet()">تمام</button>');
       addSys("وصلت صورة من " + (k2.name || d.name || "الطفل"));
       notify("وصلت صورة", "صورة من " + (k2.name || "الطفل"));
+    }
+    else if (d.kind === "lock" && S.role === "child") {
+      if (window.AndroidBridge && AndroidBridge.lock()) addSys("Ton parent a verrouille l'ecran");
+      else addSys("Demande de verrouillage : l'appli Android doit etre installee et autorisee");
     }
     else if (d.kind === "sharing" && S.role === "parent") {
       // يُعالج في onState (retained) — هنا نسجل في المحادثة بس لو الطلب وقف
@@ -697,6 +720,7 @@
     var nm = (prompt("Comment tu t'appelles ? (visible par ton parent)", S.name || "") || "").trim();
     S.name = nm || "Enfant";
     S.consent = true; S.sharing = true; save();
+    if (window.AndroidBridge) { try { AndroidBridge.startSharing(S.room, S.childId, S.name); AndroidBridge.requestBackgroundLocation(); } catch (e) {} }
     route();
     setTimeout(function () { startGeo(); publishState(true); }, 400);
   };
