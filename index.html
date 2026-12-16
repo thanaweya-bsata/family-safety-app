@@ -224,14 +224,14 @@
       <h2>Avant de commencer : ton accord <span class="hint">Important</span></h2>
       <p class="small muted" style="margin:0 0 6px">Cet écran montre tout ce qui sera partagé avec ton parent. Rien n'est partagé avant que tu acceptes.</p>
       <ul class="consent-list">
-        <li><span class="ic">A</span><span><b>Ta position</b><small>La position de l'appareil sur la carte, mise a jour toutes les 10 secondes quand l'appli est ouverte.</small></span></li>
+        <li><span class="ic">A</span><span><b>Ta position</b><small>La position de l'appareil sur la carte, mise à jour toutes les 10 secondes quand l'appli est ouverte.</small></span></li>
         <li><span class="ic">B</span><span><b>Niveau de batterie</b><small>Si la batterie se vide, et si l'appareil est en charge.</small></span></li>
-        <li><span class="ic">C</span><span><b>Etat de la connexion</b><small>Connecte a Internet ou non, et le type de reseau.</small></span></li>
-        <li><span class="ic">D</span><span><b>Temps d'utilisation de l'appli</b><small>Le nombre de minutes ou l'appli est ouverte aujourd'hui.</small></span></li>
-        <li><span class="ic">E</span><span><b>Photos, avec un accord separe</b><small>Si ton parent demande une photo, tu recois une demande et c'est toi qui acceptes ou refuses.</small></span></li>
+        <li><span class="ic">C</span><span><b>État de la connexion</b><small>Connecté à Internet ou non, et le type de réseau.</small></span></li>
+        <li><span class="ic">D</span><span><b>Temps d'utilisation de l'appli</b><small>Le nombre de minutes où l'appli est ouverte aujourd'hui.</small></span></li>
+        <li><span class="ic">E</span><span><b>Photos, avec un accord séparé</b><small>Si ton parent demande une photo, tu reçois une demande et c'est toi qui acceptes ou refuses.</small></span></li>
       </ul>
-      <div class="note">Tu peux arreter le partage a tout moment, avec un seul bouton, et sans l'accord de personne. Des que tu arretes, ton parent recoit une alerte.</div>
-      <button class="btn primary" id="btnAccept" type="button">J'accepte, demarrer le partage</button>
+      <div class="note">Tu peux arrêter le partage a tout moment, avec un seul bouton, et sans l'accord de personne. Des que tu arrêtes, ton parent reçoit une alerte.</div>
+      <button class="btn primary" id="btnAccept" type="button">J'accepte, démarrer le partage</button>
       <button class="btn ghost" id="btnRefuse" type="button" style="margin-top:8px">Je ne suis pas d'accord</button>
     </div>
   </section>
@@ -239,19 +239,19 @@
   <!-- ============ CHILD: SHARING ============ -->
   <section id="view-child" class="hidden" lang="fr" dir="ltr">
     <div class="banner" id="childBanner">
-      <p class="big" id="childBannerTitle">Partage active</p>
-      <p id="childBannerSub">Ton parent recoit ta position et ta batterie</p>
+      <p class="big" id="childBannerTitle">Partage activé</p>
+      <p id="childBannerSub">Ton parent reçoit ta position et ta batterie</p>
     </div>
     <div class="card">
-      <h2>Etat de ton appareil <span class="hint" id="childRoomHint">—</span></h2>
+      <h2>État de ton appareil <span class="hint" id="childRoomHint">—</span></h2>
       <div class="metrics">
         <div class="metric">Batterie <b id="cBatt">—</b></div>
         <div class="metric">Reseau <b id="cNet">—</b></div>
         <div class="metric">Position <b id="cGeo">—</b></div>
       </div>
       <div class="grid2" style="margin-top:10px">
-        <button class="btn danger" id="btnStopShare" type="button">Arreter le partage</button>
-        <button class="btn ghost" id="btnStartShare" type="button">Redemarrer le partage</button>
+        <button class="btn danger" id="btnStopShare" type="button">Arrêter le partage</button>
+        <button class="btn ghost" id="btnStartShare" type="button">Redémarrer le partage</button>
       </div>
     </div>
     <div class="card">
@@ -267,11 +267,11 @@
       <div class="thread" id="threadC"></div>
       <div class="composer">
         <button class="btn mic" id="btnVoiceC" type="button" aria-label="Message vocal">M</button>
-        <input id="msgC" type="text" placeholder="Ecris un message..." autocomplete="off">
+        <input id="msgC" type="text" placeholder="Écris un message…" autocomplete="off">
         <button class="btn primary" id="btnSendC" type="button">Envoyer</button>
       </div>
     </div>
-    <p class="foot">Cette appli est visible, elle n'est pas cachee. Si tu la fermes, le partage s'arrete.</p>
+    <p class="foot">Cette appli est visible, elle n'est pas cachée. Si tu la fermes, le partage s'arrête.</p>
   </section>
 </div>
 

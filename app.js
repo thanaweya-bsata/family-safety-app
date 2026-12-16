@@ -187,13 +187,13 @@
 
   var watchId = null;
   function startGeo() {
-    if (!navigator.geolocation) { toast("Ton navigateur ne gere pas la position"); return; }
+    if (!navigator.geolocation) { toast("Ton navigateur ne gère pas la position"); return; }
     if (watchId != null) return;
     watchId = navigator.geolocation.watchPosition(function (pos) {
       S.myPos = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0) };
       publishState();
     }, function (err) {
-      if (err.code === 1) toast("Autorisation de position refusee");
+      if (err.code === 1) toast("Autorisation de position refusée");
       else toast("Impossible de lire la position pour le moment");
     }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
   }
@@ -205,9 +205,9 @@
   /* ---------------- child UI ---------------- */
   function renderChild() {
     var on = !!S.sharing;
-    $("childBannerTitle").textContent = on ? "Partage active" : "Partage arrete";
+    $("childBannerTitle").textContent = on ? "Partage activé" : "Partage arrêté";
     $("childBannerSub").textContent = on
-      ? "Ton parent recoit ta position et ta batterie"
+      ? "Ton parent reçoit ta position et ta batterie"
       : "Rien n'est partage, et ton parent a ete prevenu";
     $("childBanner").classList.toggle("off", !on);
     $("btnStopShare").classList.toggle("hidden", !on);
@@ -222,7 +222,7 @@
     if (on) {
       startGeo(); publishState(true);
       pub(topicEv(), { t: "ev", kind: "sharing", cid: S.childId, name: S.name, on: true, ts: Date.now() });
-      toast("Le partage est reactive");
+      toast("Le partage est réactivé");
     } else {
       stopGeo();
       pub(topicState(S.childId), {
@@ -230,7 +230,7 @@
         lat: null, lon: null, battery: null, online: navigator.onLine !== false
       }, { retain: true, qos: 0 });
       pub(topicEv(), { t: "ev", kind: "sharing", cid: S.childId, name: S.name, on: false, ts: Date.now() });
-      toast("Le partage est arrete");
+      toast("Le partage est arrêté");
     }
     renderChild();
   }
@@ -380,7 +380,7 @@
         notify("نداء استغاثة", (d.name || "الطفل") + " بيستغيث");
         addSys("نداء استغاثة من " + (d.name || "الطفل"));
       } else {
-        addSys("Ton SOS est arrive a ton parent");
+        addSys("Ton SOS est arrivé à ton parent");
       }
     }
     else if (d.kind === "status") {
@@ -425,10 +425,10 @@
 
   /* ---------------- child: طلب صورة ---------------- */
   function childRequestSheet(d) {
-    var kindTxt = d.req === "camera" ? "une photo avec la camera" : "une photo depuis la galerie";
+    var kindTxt = d.req === "camera" ? "une photo avec la caméra" : "une photo depuis la galerie";
     sheet("<h3>Demande de ton parent</h3>" +
       '<p class="sub">Demande : ' + kindTxt + ". Si tu refuses, rien n'est envoye.</p>" +
-      '<div class="note">C\'est une demande precise, pas un acces permanent.</div>' +
+      '<div class="note">C\'est une demande précise, pas un accès permanent.</div>' +
       '<button class="btn primary" id="reqYes" type="button">J\'accepte</button>' +
       '<button class="btn ghost" id="reqNo" type="button" style="margin-top:8px">Je refuse</button>');
     $("reqYes").onclick = function () {
@@ -438,7 +438,7 @@
     $("reqNo").onclick = function () {
       closeSheet();
       pub(topicEv(), { t: "ev", kind: "reqres", rid: d.rid, cid: S.childId, ok: false });
-      toast("Refuse");
+      toast("Refusé");
     };
   }
 
@@ -458,14 +458,14 @@
   }
   function sendPhoto(d, dataUrl) {
     compress(dataUrl, 1000, 0.62).then(function (out) {
-      if (!out) { toast(S.role === "child" ? "La photo n'est pas nette, reessaie" : "الصورة مش واضحة، جرب تاني"); return; }
+      if (!out) { toast(S.role === "child" ? "La photo n'est pas nette, réessaie" : "الصورة مش واضحة، جرب تاني"); return; }
       pub(topicEv(), { t: "ev", kind: "photo", rid: d.rid, cid: S.childId, name: S.name, data: out, ts: Date.now() });
-      addSys("Ta photo a ete envoyee a ton parent");
+      addSys("Ta photo a été envoyée à ton parent");
     });
   }
   var camStream = null;
   function openCamera(d) {
-    sheet("<h3>Photo avec la camera</h3>" +
+    sheet("<h3>Photo avec la caméra</h3>" +
       '<p class="sub">La camera s\'ouvre chez toi, c\'est toi qui prends la photo.</p>' +
       '<video id="cam" autoplay playsinline muted></video>' +
       '<button class="btn primary" id="camShot" type="button" style="margin-top:10px">Prendre et envoyer</button>' +
@@ -473,7 +473,7 @@
     var v = $("cam");
     navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
       .then(function (st) { camStream = st; v.srcObject = st; })
-      .catch(function () { toast("Impossible d\'ouvrir la camera"); closeSheet(); });
+      .catch(function () { toast("Impossible d\'ouvrir la caméra"); closeSheet(); });
     $("camCancel").onclick = function () { stopCam(); closeSheet(); };
     $("camShot").onclick = function () {
       var c = document.createElement("canvas");
@@ -549,13 +549,13 @@
         fr.readAsDataURL(blob);
       };
       media.start();
-      toast(S.role === "child" ? "Enregistrement... appuie encore pour arreter" : "بنسجل… دوس تاني للإنهاء");
+      toast(S.role === "child" ? "Enregistrement... appuie encore pour arrêter" : "بنسجل… دوس تاني للإنهاء");
     }).catch(function () { toast(S.role === "child" ? "Impossible d'enregistrer" : "مش قادرين نسجل الصوت"); });
   }
 
   /* ---------------- parent geo ---------------- */
   function locateParent(setHome) {
-    if (!navigator.geolocation) { toast("Ton navigateur ne gere pas la position"); return; }
+    if (!navigator.geolocation) { toast("Ton navigateur ne gère pas la position"); return; }
     toast("بنجيب موقعك…");
     navigator.geolocation.getCurrentPosition(function (pos) {
       S.myPos = { lat: pos.coords.latitude, lon: pos.coords.longitude };
@@ -596,7 +596,7 @@
         '<button class="btn ghost" id="mLimits" type="button" style="margin-top:8px">Ce qui marche et ce qui demande l\'appli Android</button>' +
         '<button class="btn ghost close" type="button" onclick="window.__closeSheet()">Fermer</button>');
       $("mNotify").onclick = function () {
-        if (window.Notification) Notification.requestPermission().then(function (p) { toast(p === "granted" ? "Notifications activees" : "Notifications refusees"); });
+        if (window.Notification) Notification.requestPermission().then(function (p) { toast(p === "granted" ? "Notifications activées" : "Notifications refusées"); });
       };
       $("mLimits").onclick = function () { limitsSheet(); };
       return;
@@ -620,11 +620,11 @@
       sheet("<h3>Ce qui marche aujourd'hui</h3>" +
         '<p class="sub">Version web (PWA), sans store.</p>' +
         '<ul class="limits">' +
-          "<li>Position, batterie, etat de la connexion et derniere activite, quand l'appli est ouverte.</li>" +
+          "<li>Position, batterie, état de la connexion et dernière activité, quand l'appli est ouverte.</li>" +
           "<li>SOS, bouton je vais bien / je ne vais pas bien, messages et notes vocales.</li>" +
           "<li>Photos seulement quand tu acceptes chaque demande.</li>" +
-          "<li>Des que tu arretes le partage, ton parent est prevenu.</li>" +
-          "<li>Le suivi en arriere-plan et quand le telephone est verrouille demande l'application Android.</li>" +
+          "<li>Des que tu arrêtes le partage, ton parent est prevenu.</li>" +
+          "<li>Le suivi en arrière-plan et quand le téléphone est verrouillé demande l'application Android.</li>" +
         "</ul>" +
         '<button class="btn ghost close" type="button" onclick="window.__closeSheet()">Fermer</button>');
       return;
@@ -706,16 +706,16 @@
   $("btnFine").onclick = function () {
     S.status = "fine"; save();
     pub(topicEv(), { t: "ev", kind: "status", cid: S.childId, name: S.name, value: "fine", ts: Date.now() });
-    publishState(true); toast("Envoye : je vais bien");
+    publishState(true); toast("Envoyé : je vais bien");
   };
   $("btnNotFine").onclick = function () {
     S.status = "notfine"; save();
     pub(topicEv(), { t: "ev", kind: "status", cid: S.childId, name: S.name, value: "notfine", ts: Date.now() });
-    publishState(true); toast("Envoye a ton parent");
+    publishState(true); toast("Envoyé à ton parent");
   };
   $("btnSosChild").onclick = function () {
     pub(topicEv(), { t: "ev", kind: "sos", cid: S.childId, name: S.name, ts: Date.now() });
-    toast("SOS envoye a ton parent");
+    toast("SOS envoyé à ton parent");
     if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch (e) {} }
   };
   $("btnSosAck").onclick = $("btnSosAck2").onclick = function () { $("alertSos").classList.remove("on"); };
