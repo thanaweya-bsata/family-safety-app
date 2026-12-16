@@ -211,6 +211,8 @@
     $("childBanner").classList.toggle("off", !on);
     $("btnStopShare").classList.toggle("hidden", !on);
     $("btnStartShare").classList.toggle("hidden", on);
+    var box = $("btnStopShare").parentElement;
+    if (box && box.classList.contains("grid2")) box.style.gridTemplateColumns = on ? "1fr 1fr" : "1fr";
     $("childRoomHint").textContent = "كود العيلة: " + (S.room || "—");
     renderThread("threadC");
   }
