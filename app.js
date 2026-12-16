@@ -110,7 +110,7 @@
   function setConn(on) {
     connected = on;
     var el = $("hdrConn");
-    el.textContent = on ? "متصل" : "بيحاول يتصل";
+    el.textContent = S.role === "child" ? (on ? "Connecte" : "Connexion...") : (on ? "متصل" : "بيحاول يتصل");
     el.className = "conn " + (on ? "on" : "off");
   }
   function myId() { return S.role === "parent" ? "parent" : (S.childId || "child"); }
@@ -179,22 +179,22 @@
       };
       pub(topicState(S.childId), msg, { retain: true, qos: 0 });
       $("cBatt").textContent = b.level == null ? "—" : b.level + "%" + (b.charging ? " ⚡" : "");
-      $("cNet").textContent = msg.online ? (msg.net ? msg.net.toUpperCase() : "متصل") : "غير متصل";
-      $("cGeo").textContent = p.lat ? "اتقرأ" : "—";
+      $("cNet").textContent = msg.online ? (msg.net ? msg.net.toUpperCase() : "connecte") : "hors ligne";
+      $("cGeo").textContent = p.lat ? "lue" : "—";
       if (force) save();
     });
   }
 
   var watchId = null;
   function startGeo() {
-    if (!navigator.geolocation) { toast("المتصفح مش بيدعم تحديد الموقع"); return; }
+    if (!navigator.geolocation) { toast("Ton navigateur ne gere pas la position"); return; }
     if (watchId != null) return;
     watchId = navigator.geolocation.watchPosition(function (pos) {
       S.myPos = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0) };
       publishState();
     }, function (err) {
-      if (err.code === 1) toast("إذن الموقع مرفوض — لازم تسمح بيه من المتصفح");
-      else toast("مش قادرين نقرا الموقع دلوقتي");
+      if (err.code === 1) toast("Autorisation de position refusee");
+      else toast("Impossible de lire la position pour le moment");
     }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
   }
   function stopGeo() {
@@ -205,16 +205,16 @@
   /* ---------------- child UI ---------------- */
   function renderChild() {
     var on = !!S.sharing;
-    $("childBannerTitle").textContent = on ? "المشاركة شغالة" : "المشاركة متوقفة";
+    $("childBannerTitle").textContent = on ? "Partage active" : "Partage arrete";
     $("childBannerSub").textContent = on
-      ? "موقعك وبطاريتك بيوصلوا لولي أمرك دلوقتي"
-      : "مفيش حاجة بتتشارك، وولي أمرك وصله تنبيه إنها اتوقفت";
+      ? "Ton parent recoit ta position et ta batterie"
+      : "Rien n'est partage, et ton parent a ete prevenu";
     $("childBanner").classList.toggle("off", !on);
     $("btnStopShare").classList.toggle("hidden", !on);
     $("btnStartShare").classList.toggle("hidden", on);
     var box = $("btnStopShare").parentElement;
     if (box && box.classList.contains("grid2")) box.style.gridTemplateColumns = on ? "1fr 1fr" : "1fr";
-    $("childRoomHint").textContent = "كود العيلة: " + (S.room || "—");
+    $("childRoomHint").textContent = "Code famille : " + (S.room || "—");
     renderThread("threadC");
   }
   function setSharing(on) {
@@ -222,7 +222,7 @@
     if (on) {
       startGeo(); publishState(true);
       pub(topicEv(), { t: "ev", kind: "sharing", cid: S.childId, name: S.name, on: true, ts: Date.now() });
-      toast("المشاركة رجعت شغالة");
+      toast("Le partage est reactive");
     } else {
       stopGeo();
       pub(topicState(S.childId), {
@@ -230,7 +230,7 @@
         lat: null, lon: null, battery: null, online: navigator.onLine !== false
       }, { retain: true, qos: 0 });
       pub(topicEv(), { t: "ev", kind: "sharing", cid: S.childId, name: S.name, on: false, ts: Date.now() });
-      toast("المشاركة اتوقفت");
+      toast("Le partage est arrete");
     }
     renderChild();
   }
@@ -380,7 +380,7 @@
         notify("نداء استغاثة", (d.name || "الطفل") + " بيستغيث");
         addSys("نداء استغاثة من " + (d.name || "الطفل"));
       } else {
-        addSys("وصل نداء استغاثتك لولي أمرك");
+        addSys("Ton SOS est arrive a ton parent");
       }
     }
     else if (d.kind === "status") {
@@ -425,12 +425,12 @@
 
   /* ---------------- child: طلب صورة ---------------- */
   function childRequestSheet(d) {
-    var kindTxt = d.req === "camera" ? "صورة من الكاميرا" : "صورة من الاستوديو";
-    sheet("<h3>طلب من ولي أمرك</h3>" +
-      '<p class="sub">طلب ' + kindTxt + ". لو موافقتش، مفيش حاجة هتتبعت.</p>" +
-      '<div class="note">ده طلب مقصود ومحدد، مش وصول دائم.</div>' +
-      '<button class="btn primary" id="reqYes" type="button">موافق</button>' +
-      '<button class="btn ghost" id="reqNo" type="button" style="margin-top:8px">مش موافق</button>');
+    var kindTxt = d.req === "camera" ? "une photo avec la camera" : "une photo depuis la galerie";
+    sheet("<h3>Demande de ton parent</h3>" +
+      '<p class="sub">Demande : ' + kindTxt + ". Si tu refuses, rien n'est envoye.</p>" +
+      '<div class="note">C\'est une demande precise, pas un acces permanent.</div>' +
+      '<button class="btn primary" id="reqYes" type="button">J\'accepte</button>' +
+      '<button class="btn ghost" id="reqNo" type="button" style="margin-top:8px">Je refuse</button>');
     $("reqYes").onclick = function () {
       if (d.req === "camera") openCamera(d);
       else openGallery(d);
@@ -438,7 +438,7 @@
     $("reqNo").onclick = function () {
       closeSheet();
       pub(topicEv(), { t: "ev", kind: "reqres", rid: d.rid, cid: S.childId, ok: false });
-      toast("تم الرفض");
+      toast("Refuse");
     };
   }
 
@@ -458,22 +458,22 @@
   }
   function sendPhoto(d, dataUrl) {
     compress(dataUrl, 1000, 0.62).then(function (out) {
-      if (!out) { toast("الصورة مش واضحة، جرب تاني"); return; }
+      if (!out) { toast(S.role === "child" ? "La photo n'est pas nette, reessaie" : "الصورة مش واضحة، جرب تاني"); return; }
       pub(topicEv(), { t: "ev", kind: "photo", rid: d.rid, cid: S.childId, name: S.name, data: out, ts: Date.now() });
-      addSys("بعتنالك الصورة اللي طلبتها");
+      addSys("Ta photo a ete envoyee a ton parent");
     });
   }
   var camStream = null;
   function openCamera(d) {
-    sheet("<h3>صورة من الكاميرا</h3>" +
-      '<p class="sub">الكاميرا هتفتح عندك انت، وانت اللي بتاخد الصورة.</p>' +
+    sheet("<h3>Photo avec la camera</h3>" +
+      '<p class="sub">La camera s\'ouvre chez toi, c\'est toi qui prends la photo.</p>' +
       '<video id="cam" autoplay playsinline muted></video>' +
-      '<button class="btn primary" id="camShot" type="button" style="margin-top:10px">التقط وابعت</button>' +
-      '<button class="btn ghost" id="camCancel" type="button" style="margin-top:8px">إلغاء</button>');
+      '<button class="btn primary" id="camShot" type="button" style="margin-top:10px">Prendre et envoyer</button>' +
+      '<button class="btn ghost" id="camCancel" type="button" style="margin-top:8px">Annuler</button>');
     var v = $("cam");
     navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
       .then(function (st) { camStream = st; v.srcObject = st; })
-      .catch(function () { toast("مش قادرين نفتح الكاميرا"); closeSheet(); });
+      .catch(function () { toast("Impossible d\'ouvrir la camera"); closeSheet(); });
     $("camCancel").onclick = function () { stopCam(); closeSheet(); };
     $("camShot").onclick = function () {
       var c = document.createElement("canvas");
@@ -529,7 +529,7 @@
   var media = null, chunks = [];
   function toggleVoice() {
     if (media && media.state === "recording") { media.stop(); return; }
-    if (!navigator.mediaDevices || !window.MediaRecorder) { toast("المتصفح مش بيدعم التسجيل"); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast(S.role === "child" ? "Ton navigateur ne gere pas l'enregistrement" : "المتصفح مش بيدعم التسجيل"); return; }
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
       chunks = [];
       media = new MediaRecorder(st);
@@ -537,7 +537,7 @@
       media.onstop = function () {
         st.getTracks().forEach(function (t) { t.stop(); });
         var blob = new Blob(chunks, { type: media.mimeType || "audio/webm" });
-        if (blob.size < 400) { toast("التسجيل قصير جدًا"); return; }
+        if (blob.size < 400) { toast(S.role === "child" ? "Enregistrement trop court" : "التسجيل قصير جدًا"); return; }
         var fr = new FileReader();
         fr.onload = function () {
           var b64 = String(fr.result).split(",")[1];
@@ -549,13 +549,13 @@
         fr.readAsDataURL(blob);
       };
       media.start();
-      toast("بنسجل… دوس تاني للإنهاء");
-    }).catch(function () { toast("مش قادرين نسجل الصوت"); });
+      toast(S.role === "child" ? "Enregistrement... appuie encore pour arreter" : "بنسجل… دوس تاني للإنهاء");
+    }).catch(function () { toast(S.role === "child" ? "Impossible d'enregistrer" : "مش قادرين نسجل الصوت"); });
   }
 
   /* ---------------- parent geo ---------------- */
   function locateParent(setHome) {
-    if (!navigator.geolocation) { toast("المتصفح مش بيدعم تحديد الموقع"); return; }
+    if (!navigator.geolocation) { toast("Ton navigateur ne gere pas la position"); return; }
     toast("بنجيب موقعك…");
     navigator.geolocation.getCurrentPosition(function (pos) {
       S.myPos = { lat: pos.coords.latitude, lon: pos.coords.longitude };
@@ -589,6 +589,18 @@
 
   /* ---------------- menu ---------------- */
   function openMenu() {
+    if (S.role === "child") {
+      sheet("<h3>Menu</h3>" +
+        '<p class="sub">Code famille : <b dir="ltr">' + esc(S.room || "—") + "</b></p>" +
+        '<button class="btn ghost" id="mNotify" type="button">Activer les notifications</button>' +
+        '<button class="btn ghost" id="mLimits" type="button" style="margin-top:8px">Ce qui marche et ce qui demande l\'appli Android</button>' +
+        '<button class="btn ghost close" type="button" onclick="window.__closeSheet()">Fermer</button>');
+      $("mNotify").onclick = function () {
+        if (window.Notification) Notification.requestPermission().then(function (p) { toast(p === "granted" ? "Notifications activees" : "Notifications refusees"); });
+      };
+      $("mLimits").onclick = function () { limitsSheet(); };
+      return;
+    }
     sheet("<h3>القائمة</h3>" +
       '<p class="sub">كود العيلة: <b dir="ltr">' + esc(S.room || "—") + "</b> · الوضع: " + (S.role === "parent" ? "ولي أمر" : "طفل") + "</p>" +
       '<button class="btn ghost" id="mNotify" type="button">تشغيل التنبيهات</button>' +
@@ -604,6 +616,19 @@
     };
   }
   function limitsSheet() {
+    if (S.role === "child") {
+      sheet("<h3>Ce qui marche aujourd'hui</h3>" +
+        '<p class="sub">Version web (PWA), sans store.</p>' +
+        '<ul class="limits">' +
+          "<li>Position, batterie, etat de la connexion et derniere activite, quand l'appli est ouverte.</li>" +
+          "<li>SOS, bouton je vais bien / je ne vais pas bien, messages et notes vocales.</li>" +
+          "<li>Photos seulement quand tu acceptes chaque demande.</li>" +
+          "<li>Des que tu arretes le partage, ton parent est prevenu.</li>" +
+          "<li>Le suivi en arriere-plan et quand le telephone est verrouille demande l'application Android.</li>" +
+        "</ul>" +
+        '<button class="btn ghost close" type="button" onclick="window.__closeSheet()">Fermer</button>');
+      return;
+    }
     sheet("<h3>إيه اللي بيشتغل دلوقتي</h3>" +
       '<p class="sub">نسخة ويب (PWA) — من غير متجر تطبيقات.</p>' +
       '<ul class="limits">' +
@@ -632,7 +657,7 @@
       renderHome(); renderKids(); renderThread("threadP");
       if (!fresh) parentIntro();
     } else {
-      $("hdrTitle").textContent = "الطفل";
+      $("hdrTitle").textContent = "Enfant";
       if (!S.consent) { show("view-consent"); }
       else {
         show("view-child");
@@ -665,32 +690,32 @@
   $("btnMenu").onclick = openMenu;
 
   $("btnAccept").onclick = function () {
-    var nm = (prompt("اسمك إيه؟ (هيظهر لولي أمرك)", S.name || "") || "").trim();
-    S.name = nm || "الطفل";
+    var nm = (prompt("Comment tu t'appelles ? (visible par ton parent)", S.name || "") || "").trim();
+    S.name = nm || "Enfant";
     S.consent = true; S.sharing = true; save();
     route();
     setTimeout(function () { startGeo(); publishState(true); }, 400);
   };
   $("btnRefuse").onclick = function () {
     S.consent = false; S.sharing = false; save();
-    sheet("<h3>مفيش مشاركة</h3><p class=\"sub\">من غير موافقتك مفيش أي حاجة بتتشارك. تقدر تقفل الصفحة.</p>" +
-      '<button class="btn ghost close" type="button" onclick="window.__closeSheet()">تمام</button>');
+    sheet("<h3>Aucun partage</h3><p class=\"sub\">Sans ton accord, rien n'est partage. Tu peux fermer la page.</p>" +
+      '<button class="btn ghost close" type="button" onclick="window.__closeSheet()">Fermer</button>');
   };
   $("btnStopShare").onclick = function () { setSharing(false); };
   $("btnStartShare").onclick = function () { setSharing(true); };
   $("btnFine").onclick = function () {
     S.status = "fine"; save();
     pub(topicEv(), { t: "ev", kind: "status", cid: S.childId, name: S.name, value: "fine", ts: Date.now() });
-    publishState(true); toast("اتبعت: أنا كويس");
+    publishState(true); toast("Envoye : je vais bien");
   };
   $("btnNotFine").onclick = function () {
     S.status = "notfine"; save();
     pub(topicEv(), { t: "ev", kind: "status", cid: S.childId, name: S.name, value: "notfine", ts: Date.now() });
-    publishState(true); toast("اتبعت لولي أمرك");
+    publishState(true); toast("Envoye a ton parent");
   };
   $("btnSosChild").onclick = function () {
     pub(topicEv(), { t: "ev", kind: "sos", cid: S.childId, name: S.name, ts: Date.now() });
-    toast("اتبعت نداء الاستغاثة");
+    toast("SOS envoye a ton parent");
     if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch (e) {} }
   };
   $("btnSosAck").onclick = $("btnSosAck2").onclick = function () { $("alertSos").classList.remove("on"); };
