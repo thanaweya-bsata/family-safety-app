@@ -113,6 +113,7 @@
     el.textContent = on ? "متصل" : "بيحاول يتصل";
     el.className = "conn " + (on ? "on" : "off");
   }
+  function myId() { return S.role === "parent" ? "parent" : (S.childId || "child"); }
   function topicState(id) { return ROOT + "/" + S.room + "/state/" + id; }
   function topicEv() { return ROOT + "/" + S.room + "/ev"; }
 
@@ -369,6 +370,7 @@
   /* ---------------- events ---------------- */
   function onEvent(d) {
     if (!d || !d.kind) return;
+    if (d.sid && d.sid === myId()) return;
     if (d.kind === "msg") { addMsg(d.from, d.text, d.role); }
     else if (d.kind === "voice") { addVoice(d); }
     else if (d.kind === "sos") {
@@ -541,7 +543,7 @@
           var b64 = String(fr.result).split(",")[1];
           var from = S.role === "parent" ? "الأب" : (S.name || "الطفل");
           var role = S.role;
-          pub(topicEv(), { t: "ev", kind: "voice", from: from, role: role, mime: blob.type, data: b64, ts: Date.now() });
+          pub(topicEv(), { t: "ev", kind: "voice", from: from, role: role, sid: myId(), mime: blob.type, data: b64, ts: Date.now() });
           addVoice({ from: from, mime: blob.type, data: b64, role: role });
         };
         fr.readAsDataURL(blob);
@@ -702,7 +704,7 @@
     var v = (inp.value || "").trim();
     if (!v) return;
     var from = role === "parent" ? "الأب" : (S.name || "الطفل");
-    pub(topicEv(), { t: "ev", kind: "msg", from: from, role: role, text: v, ts: Date.now() });
+    pub(topicEv(), { t: "ev", kind: "msg", from: from, role: role, sid: myId(), text: v, ts: Date.now() });
     addMsg(from, v, role);
     inp.value = "";
   }
